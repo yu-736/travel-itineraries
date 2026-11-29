@@ -58,9 +58,12 @@ main{padding:30px 7% 54px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 24px;overflow:hidden;break-inside:avoid-page}
 .day-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;background:var(--sage);border-bottom:1px solid var(--line)}
 .day-number{font-family:Georgia,serif;font-size:26px;font-weight:700;color:var(--green);line-height:1;letter-spacing:1px;white-space:nowrap}
-.day-title{flex:1}
+.day-title{flex:1;min-width:0}
 .day-title h3{margin:0;font-size:20px}
 .day-title p{margin:5px 0 0;color:var(--ink);font-size:15px;font-weight:500}
+.day-title-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.day-title-meta p{margin:0;white-space:nowrap}
+.day-title-meta .day-tag{flex-shrink:0}
 .day-title .meta-right{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px;line-height:1}
 .day-tag{font-size:12px;color:var(--green);border:1px solid #b9c9bc;padding:5px 11px;border-radius:99px;white-space:nowrap;font-weight:600}
 .day-body{padding:18px 22px 22px}
@@ -70,9 +73,22 @@ main{padding:30px 7% 54px}
 .event:last-child{border-bottom:0}
 .time{font-size:15px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;padding-top:2px}
 .event h4{margin:0;font-size:17px;color:var(--ink)}
+.event-title-row{display:flex;align-items:center;gap:8px}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;background:var(--sage);color:var(--green);font-size:14px;font-weight:700;line-height:28px;text-decoration:none}
 .event p{margin:5px 0 0;color:var(--muted);font-size:15px}
 .notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .note{display:inline-block;padding:3px 9px;border-radius:6px;background:#f5eee1;color:#8a6935;font-size:12px;font-weight:500}
+.modal-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(25,38,32,.65);backdrop-filter:blur(4px)}
+.info-modal{display:flex;flex-direction:column;width:min(920px,100%);max-height:min(90vh,900px);overflow:hidden;background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.modal-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-family:Georgia,"Noto Serif TC",serif;font-size:22px;line-height:1.15}
+.modal-close{width:34px;height:34px;padding:0;border-radius:50%;background:var(--sage);color:var(--green);font-size:20px;line-height:34px}
+.modal-body{display:flex;flex:0 1 auto;flex-direction:column;min-height:0;overflow:auto;padding:20px}
+.modal-body p{margin:0 0 14px;color:var(--muted)}
+.modal-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.modal-links a{display:inline-block;padding:7px 12px;border:1px solid #b9c9bc;border-radius:99px;color:var(--green);font-size:13px;font-weight:600;text-decoration:none}
+.modal-photos{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.modal-photos img{display:block;max-width:100%;max-height:min(70vh,700px);object-fit:contain;object-position:center;border-radius:10px}
 .meals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .meal{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-radius:10px;background:#f6f2e9;font-size:17px;line-height:1.2}
 .meal b{color:var(--green);font-size:17px;white-space:nowrap}
@@ -91,8 +107,10 @@ li{margin:6px 0}
  .page{margin:0;width:100%}.hero{min-height:340px;padding:48px 7%}
  main{padding:22px 5% 38px}.flight-grid,.bottom-grid{grid-template-columns:1fr}
  .event{grid-template-columns:105px 1fr;gap:10px}
- .day-head{padding:15px;flex-wrap:wrap}.day-body{padding:15px}
+ .day-head{padding:15px;gap:8px;flex-wrap:nowrap}.day-body{padding:15px}
  .meals{grid-template-columns:1fr}.toolbar{position:static}
+ .modal-overlay{padding:10px}
+ .modal-photos{grid-template-columns:1fr}
 }
 @page{size:A4 portrait;margin:2mm}
 @media print{
@@ -128,7 +146,7 @@ li{margin:6px 0}
     <strong>BANGKOK SCHEDULE</strong>
     <div class="actions">
       <!-- <button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">回到頂部</button> -->
-      <!-- <button onclick="window.print()">列印／另存 PDF</button> -->
+      <button onclick="window.print()">列印／另存 PDF</button>
     </div>
   </div>
 
@@ -167,9 +185,11 @@ li{margin:6px 0}
         <div class="day-number">{{ day.dayLabel }}</div>
         <div class="day-title">
           <h3>{{ day.title }}</h3>
-          <p>{{ day.date }}</p>
+          <div class="day-title-meta">
+            <p>{{ day.date }}</p>
+            <span class="day-tag">{{ day.tag }}</span>
+          </div>
         </div>
-        <span class="day-tag">{{ day.tag }}</span>
       </div>
 
       <div class="day-body">
@@ -182,7 +202,11 @@ li{margin:6px 0}
           <div class="event" v-for="(ev, idx) in day.events" :key="idx">
             <div class="time">{{ ev.time }}</div>
             <div>
-              <h4>{{ ev.title }}</h4>
+              <div class="event-title-row">
+                <h4>{{ ev.title }}</h4>
+                <a v-if="ev.link" class="info-btn" :aria-label="ev.title + ' 連結'" :href="ev.link" target="_blank" rel="noopener noreferrer">🔗</a>
+                <button v-if="ev.photos && ev.photos.length" class="info-btn" type="button" :aria-label="ev.title + ' 照片'" @click="openInfo(ev)">📷</button>
+              </div>
               <p>{{ ev.desc }}</p>
               <div class="notes" v-if="ev.notes || ev.note">
                 <span class="note" v-if="ev.note">{{ ev.note }}</span>
@@ -226,6 +250,21 @@ li{margin:6px 0}
   </main>
 
   <footer class="footer">BANGKOK · 2026 ｜ 2027 </footer>
+
+  <div v-if="activeInfo" class="modal-overlay" role="dialog" aria-modal="true" :aria-label="activeInfo.title" @click.self="closeInfo">
+    <div class="info-modal">
+      <div class="modal-head">
+        <h2>{{ activeInfo.title }}</h2>
+        <button class="modal-close" type="button" aria-label="關閉" @click="closeInfo">×</button>
+      </div>
+      <div class="modal-body">
+        <p v-if="activeInfo.info">{{ activeInfo.info }}</p>
+        <div class="modal-photos" v-if="activeInfo.photos && activeInfo.photos.length">
+          <img v-for="(photo, photoIdx) in activeInfo.photos" :key="photoIdx" :src="photo" :alt="activeInfo.title + ' 照片 ' + (photoIdx + 1)">
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -233,6 +272,7 @@ li{margin:6px 0}
 // 【行程資料區】
 // =========================================================================
 const tripData = {
+  activeInfo: null,
   // 1. 航班資訊
   flights: [
     {
@@ -271,12 +311,12 @@ const tripData = {
       dayDesc: "",
       transport: "✈ 飛機 / 機場捷運 / BTS / 計程車 /步行",
       events: [
-        { time: "16:30 落地", title: "抵達 BKK 素萬那普機場", desc: "入境、領行李、換匯、網卡設定。", notes: ["可能會花不少時間排入境"] },
+        { time: "16:30 落地", title: "抵達 BKK 素萬那普機場", desc: "入境、領行李、換匯、網卡設定。", notes: ["可能會花不少時間排入境"], link: "" },
         { time: "-", title: "前往市區", desc: "搭乘 Airport Rail Link（ARL）轉 MRT(藍線)。",  notes: [] },
         { time: "-", title: "Leston Hotel Check-in", desc: "" },
-        { time: "-", title: "晚餐 - 泰國當地合菜", desc: "飯店附近", notes: ["旁邊有7-11"] }
+        { time: "-", title: "晚餐 - 泰國當地合菜", desc: "", notes: ["旁邊有7-11"], link: "https://maps.app.goo.gl/konj97BVUD9tWsD76" }
       ],
-      meals: { breakfast: "-", lunch: "-", dinner: "合菜" },
+      meals: { breakfast: "-", lunch: "-", dinner: "Anan's Kitchen" },
       hotel: {
         name: "Leston Hotel",
         mapUrl: "https://maps.app.goo.gl/pnZUxAvn1t8cW6cS9",
@@ -292,12 +332,12 @@ const tripData = {
       transport: "🚆 捷運/火車/計程車/步行",
       events: [
         { time: "09:00 - 09:30", title: "早餐", desc: "飯店加購或附近7-11買，吃完就出發前往大城(車程約90分)。", notes: [] },
-        { time: "11:00 - 11:30", title: "樹中佛頭 Wat Mahathat", desc: "一尊被樹根緊緊包圍的石雕佛首，「泰國七大奇觀」之一。", notes: ["THB 80"] },
-        { time: "11:30 - 12:30", title: "午餐", desc: "步行至拉瑪公園旁的船麵(Pa Lek Boat Noodle)。",  notes: [] },
-        { time: "12:30 - 14:00", title: "咖啡廳避暑", desc: "Pun Thai Coffee | KUNST",  notes: [] },
+        { time: "11:00 - 11:30", title: "樹中佛頭 Wat Mahathat", desc: "一尊被樹根緊緊包圍的石雕佛首，「泰國七大奇觀」之一。", notes: ["THB 80"], photos:[] },
+        { time: "11:30 - 12:30", title: "午餐", desc: "步行至拉瑪公園旁的船麵(Pa Lek Boat Noodle)。",  notes: [], link: "https://maps.app.goo.gl/85U48zyghL3yi5s6A" },
+        { time: "12:30 - 14:00", title: "咖啡廳避暑", desc: "Pun Thai Coffee | KUNST",  notes: [], link: "https://maps.app.goo.gl/FDYAoS6edxYvAc7S8" },
         { time: "14:00 - 14:50", title: "崖差蒙空寺 Wat Yai Chai Mongkhon", desc: "", notes: ["THB 80"] },
         { time: "14:50 - 15:40", title: "柴瓦塔那蘭寺 Wat Chaiwatthanaram", desc: "", notes: ["THB 80"] },
-        { time: "15:40 - 19:30", title: "Save One Go Market／喬德夜市", desc: "夜市二選一。", notes: ["車程約80分"] }
+        { time: "15:40 - 19:30", title: "喬德夜市", desc: "", notes: ["車程約80分"] }
       ],
       meals: { breakfast: "飯店(?)", lunch: "大城船麵", dinner: "喬德夜市" },
       hotel: {
@@ -308,70 +348,71 @@ const tripData = {
     },
     {
       dayLabel: "DAY 3",
-      title: "水上市場・鐵道市場・ICONSIAM",
-      date: "1/2（六）｜市場包車一日遊",
-      tag: "MARKETS",
-      transport: "🚐 包車・步行",
-      dayDesc: "體驗泰國經典市場。",
-      events: [
-        { time: "08:30 - 09:00", title: "早餐", desc: "飯店加購或附近7-11買，吃完就出發前往鐵道市場(車程約2h)。", notes: [] },
-        <!-- { time: "10:30 - 11:30", title: "丹嫩莎朵水上市場", desc: "觀光客最愛來的水上市場，可考慮搭船。", notes:["價錢很盤", "車程"] }, -->
-        { time: "11:00 - 12:00", title: "美功鐵道市場 Mae Klong Railway Market", desc: "", notes: ["火車出站時刻：06:20、09:00、11:30、15:30", "火車進站時刻：08:30、11:10、14:30、17:40"] },
-        { time: "12:00 - 13:00", title: "午餐 Lhongyuk", desc: "", notes:["步行7分"] },
-        { time: "13:00 - 14:30", title: "安帕瓦水上市場 Amphawa Floating Market", desc: "" },
-        { time: "14:30 - 16:00", title: "返回曼谷", desc: "", notes: ["車程70分"] },
-        { time: "16:00 - 17:00", title: "鄭王廟", desc: "", notes: ["THB 200", "17點閉館"] },
-        { time: "17:00 - 20:00", title: "ICONSIAM 逛街、晚餐", desc: "" },
-        { time: "20:00 - 21:00", title: "Jasmine City Hotel、Check-in", desc: "回舊飯店拿行李到新飯店Check in。" }
-      ],
-      meals: { breakfast: "飯店", lunch: "Lhongyuk", dinner: "ICONSIAM" },
-      hotel: {
-        name: "Jasmine City Hotel",
-        mapUrl: "https://maps.app.goo.gl/phPjiSTkiWT1hvwS9",
-        info: "4 晚｜THB 34,800/房(現場付)",
-        subInfo: "包車費用: ???? | 包車結束時間 : 21:00"
-      }
-    },
-    {
-      dayLabel: "DAY 4",
       title: "洽圖洽週末市集・Siam 購物",
-      date: "1/3（日）｜Chatuchak → Siam",
+      date: "1/2（六）｜Chatuchak → Siam",
       tag: "SHOPPING",
       transport: "🚇 BTS・MRT・步行",
       dayDesc: "",
       events: [
-        { time: "08:00–09:00", title: "早餐", desc: "飯店早餐", notes: [] },
-        { time: "09:30–13:30", title: "洽圖洽週末市集 Chatuchak Weekend Market", desc: "曼谷最具代表性的週末市集之一，擁有上千個攤位，服飾、手工藝品、特色紀念品及各式小吃。", notes:["Sukhumvit <MRT藍> Kamphaeng Phet", "2號出口"] },
-        { time: "13:30–14:30", title: "午餐、前往 Siam", desc: "市集簡餐或前往 Siam 後用餐。" },
-        { time: "15:00–17:30", title: "Siam Discovery＋Siam Center", desc: "逛設計選物、潮流品牌與商場。" },
-        { time: "-", title: "四面佛 The Shrine of Erawan", desc: "願望成真的話是要回來還願的。", notes:["捷運Sukhumvit Line <Chit Lom站>"] },
-        { time: "18:00–20:00", title: "唐人街 Yaowarat 晚餐", desc: "前往唐人街品嚐街頭美食；熱門店家可預留排隊時間。", notes: [] }
-      ],
-      meals: { breakfast: "飯店", lunch: "洽圖洽／Siam", dinner: "唐人街" },
-      hotel: {
-        name: "Jasmine City Hotel",
-        mapUrl: "https://maps.app.goo.gl/phPjiSTkiWT1hvwS9",
-        info: ""
-      }
-    },
-    {
-      dayLabel: "DAY 5",
-      title: "曼谷經典寺廟・昭披耶河夕陽",
-      date: "1/4（一）｜Grand Palace・Wat Pho・Wat Arun",
+        { time: "09:00 - 10:00", title: "早餐", desc: "飯店早餐", notes: [] },
+        { time: "10:30 - 12:00", title: "洽圖洽週末市集 Chatuchak Weekend Market", desc: "", notes:["Sukhumvit <MRT藍> Kamphaeng Phet", "2號出口"], photos:["../photos/20270103_Chatuchak_01.jpg"] },
+        { time: "12:00 - 13:30", title: "午餐、前往 Siam", desc: "市集簡餐或前往 Siam 後用餐。" },
+        { time: "13:30 - 15:30", title: "Siam Discovery＋Siam Center", desc: "逛設計選物、潮流品牌與商場。" },
+        { time: "15:30 - 16:00", title: "四面佛 The Shrine of Erawan", desc: "", notes:["捷運Sukhumvit Line <Chit Lom站>"] },
+          { time: "16:00 - 18:30", title: "人妖秀", desc: "預計看17:00的場次。", notes: [] },
+          { time: "18:30 - 19:30", title: "晚餐", desc: "", notes: [] },
+          { time: "18:30 - 19:00", title: "按摩/回飯店", desc: "Terminal21 吃晚餐", notes: ["餐後看要不要按摩"] }
+        ],
+        meals: { breakfast: "飯店", lunch: "洽圖洽／Siam", dinner: "Terminal21" },
+        hotel: {
+          name: "Jasmine City Hotel",
+          mapUrl: "https://maps.app.goo.gl/phPjiSTkiWT1hvwS9",
+          info: ""
+        }
+      },
+      {
+        dayLabel: "DAY 4",
+        title: "水上市場・鐵道市場・ICONSIAM",
+        date: "1/3（日）｜市場包車一日遊",
+        tag: "MARKETS",
+        transport: "🚐 包車・步行",
+        dayDesc: "體驗泰國經典市場。",
+        events: [
+          { time: "08:30 - 09:00", title: "早餐", desc: "飯店加購或附近7-11買，吃完就出發前往鐵道市場(車程約2h)。", notes: [] },
+          <!-- { time: "10:30 - 11:30", title: "丹嫩莎朵水上市場", desc: "觀光客最愛來的水上市場，可考慮搭船。", notes:["價錢很盤", "車程"] }, -->
+          { time: "11:00 - 12:00", title: "美功鐵道市場 Mae Klong Railway Market", desc: "", notes: ["火車出站時刻：06:20、09:00、11:30、15:30", "火車進站時刻：08:30、11:10、14:30、17:40"] },
+          { time: "12:00 - 13:00", title: "午餐 Lhongyuk", desc: "", notes:["步行7分"] },
+          { time: "13:00 - 14:30", title: "安帕瓦水上市場 Amphawa Floating Market", desc: "" },
+          { time: "14:30 - 16:00", title: "返回曼谷", desc: "", notes: ["車程70分"] },
+          { time: "16:00 - 17:00", title: "鄭王廟", desc: "", notes: ["THB 200", "17點閉館"] },
+          { time: "17:00 - 20:00", title: "ICONSIAM 逛街、晚餐", desc: "" },
+          { time: "20:00 - 21:00", title: "Jasmine City Hotel、Check-in", desc: "回舊飯店拿行李到新飯店Check in。" }
+        ],
+        meals: { breakfast: "飯店", lunch: "Lhongyuk", dinner: "ICONSIAM" },
+        hotel: {
+          name: "Jasmine City Hotel",
+          mapUrl: "https://maps.app.goo.gl/phPjiSTkiWT1hvwS9",
+          info: "4 晚｜THB 34,800/房(現場付)",
+          subInfo: "包車費用: ???? | 包車結束時間 : 21:00"
+        }
+      },
+      {
+        dayLabel: "DAY 5",
+      title: "經典寺廟皇宮・昭披耶河夕陽",
+      date: "1/4（一）｜ Grand Palace・Wat Pho・Wat Arun",
       tag: "RIVERSIDE",
       transport: "🚇 捷運・渡船・大量步行",
-      dayDesc: "曼谷市區景點參觀，這一天的穿搭不可露肩、露膝蓋、短褲、破褲、無袖。大量步行+曝曬。",
+      dayDesc: "這一天的穿搭不可露肩、露膝蓋、短褲、破褲、無袖。大量步行+曝曬。",
       events: [
-        { time: "08:00–09:00", title: "早餐", desc: "飯店早餐", notes: [] },
-        <!-- { time: "13:15–13:30", title: "搭渡船前往對岸", desc: "Wat Arun <船> Tah Tian" }, -->
-        <!-- { time: "13:30–15:30", title: "鄭王廟 Wat Arun", desc: "須遮住肩膀與膝蓋，避免無袖、露肩、短褲或短裙", notes:["THB 200", ""] }, -->
-        { time: "09:00–10:30", title: "嵩越路(老街)", desc: "", notes:["咖啡", "小吃", "香氛"] },
-        { time: "08:30–10:30", title: "大皇宮 Grand Palace＋玉佛寺", desc: "參觀泰國王室建築群與玉佛寺。", notes:["THB 500", "導遊可殺價至500左右"] },
-        { time: "10:40–12:00", title: "臥佛寺 Wat Pho", desc: "參觀臥佛與寺院建築。", notes:["THB 300"] },
-        { time: "12:00–13:00", title: "午餐", desc: "" },
+        { time: "09:00 - 10:00", title: "早餐", desc: "飯店早餐", notes: [] },
+        // { time: "10:40 - 12:00", title: "臥佛寺 Wat Pho", desc: "參觀臥佛與寺院建築。", notes:["THB 300"] },
         { time: "-", title: "", desc: "", notes: [] },
-        { time: "17:30–19:00", title: "晚餐 Chom Arun", desc: "昭披耶河畔用餐。" },
-        { time: "19:00–19:30", title: "搭遊河船返回市區", desc: "原筆記：Rajinee N7 藍旗最晚一班 19:13；此資訊務必出發前向船公司確認，勿以此時間作保證。", notes: [] }
+        { time: "12:30 - 13:30", title: "嵩越路(老街)/唐人街午餐", desc: "", notes:["咖啡", "小吃", "香氛"] },
+        { time: "-", title: "", desc: "", notes: [] },
+        { time: "15:00 - 17:00", title: "大皇宮 Grand Palace＋玉佛寺", desc: "參觀泰國王室建築群與玉佛寺(須遮住肩膀與膝蓋，避免無袖、露肩、短褲或短裙)。", notes:["THB 500", "導遊可殺價至500左右"] },
+        // { time: "12:00 - 13:00", title: "午餐", desc: "" },
+        { time: "17:00 - 18:50", title: "晚餐 Chom Arun", desc: "昭披耶河畔用餐。", link: "https://maps.app.goo.gl/mYTQ3Esq9iNbXPVp9" },
+        { time: "18:50 - 21:00", title: "遊河船/回飯店", desc: "Rajinee N7 藍旗最晚一班 19:13。", notes: [] }
       ],
       meals: { breakfast: "飯店", lunch: "?", dinner: "昭披耶河畔 Chom Arun" },
       hotel: {
@@ -383,21 +424,21 @@ const tripData = {
     {
       dayLabel: "DAY 6",
       title: "Phrom Phong・Thonglor・EmSphere・Spa",
-      date: "1/5（二）｜城市放鬆日",
+      date: "1/5（二）｜ 城市放鬆日",
       tag: "CITY LIFE",
       transport: "🚇 BTS・步行・計程車",
       dayDesc: "住宿：Jasmine City Hotel",
       events: [
-        { time: "09:00–10:30", title: "飯店早餐、自由活動", desc: "睡飽再出門，整理前幾天的戰利品。", notes: ["暫定時間"] },
-        { time: "10:30–11:00", title: "前往 Phrom Phong", desc: "搭乘 BTS 前往澎蓬站。" },
-        { time: "11:00–13:00", title: "Phrom Phong／Thonglor 漫遊", desc: "咖啡店、街區散步與特色店家。" },
-        { time: "13:00–14:00", title: "午餐", desc: "可安排泰式料理或日式餐廳。" },
-        { time: "14:00–15:30", title: "EmSphere／超市購物", desc: "逛商場、採買伴手禮與零食。", notes: ["暫定時間"] },
-        { time: "15:30–17:30", title: "飯店泳池／休息／按摩 Spa", desc: "回飯店放鬆，替旅程留一段空白。" },
-        { time: "18:00–19:30", title: "晚餐", desc: "安排飯店附近或商場餐廳。", notes: ["暫定時間"] },
-        { time: "20:00–21:30", title: "人妖秀", desc: "場次、地點與交通尚未指定，請先確認演出時間並預訂門票。", notes: ["暫定時間／待訂"] }
+        { time: "09:00 - 10:30", title: "早餐", desc: "睡飽再出門。", notes: [] },
+        { time: "10:30 - 11:00", title: "前往 Phrom Phong", desc: "搭乘 BTS 前往澎蓬站。" },
+        { time: "11:00 - 13:00", title: "Phrom Phong／Thonglor 漫遊", desc: "咖啡店、街區散步與特色店家。" },
+        { time: "13:00 - 14:00", title: "午餐", desc: "可安排泰式料理或日式餐廳。" },
+        { time: "14:00 - 15:30", title: "EmSphere／超市購物", desc: "逛商場、採買伴手禮與零食。", notes: ["暫定時間"] },
+        { time: "15:30 - 17:30", title: "飯店泳池／休息／按摩 Spa", desc: "回飯店放鬆，替旅程留一段空白。" },
+        // { time: "16:00 - :30", title: "唐人街 Yaowarat 晚餐", desc: "熱門店家可預留排隊時間。", notes: [] },
+        { time: "17:30 - 19:00", title: "晚餐", desc: "Terminal21 ?", notes: [""] }
       ],
-      meals: { breakfast: "飯店", lunch: "Phrom Phong／Thonglor", dinner: "市區餐廳" },
+      meals: { breakfast: "飯店", lunch: "Phrom Phong／Thonglor", dinner: "" },
       hotel: {
         name: "Jasmine City Hotel",
         mapUrl: "https://maps.app.goo.gl/phPjiSTkiWT1hvwS9",
@@ -412,13 +453,12 @@ const tripData = {
       transport: "🚕 計程車／機場交通",
       dayDesc: "航班：星宇 JX742（13:45 起飛）",
       events: [
-        { time: "08:00–09:30", title: "飯店早餐", desc: "最後整理行李、確認護照與隨身物品。" },
-        { time: "09:30–09:45", title: "Check-out", desc: "確認房卡、行李與帳單。" },
-        { time: "09:45–11:00", title: "前往 BKK 素萬那普機場", desc: "原訂 11:00 抵達機場；請依當日路況調整，預留塞車緩衝。" },
-        { time: "11:00–13:00", title: "機場報到、托運、出境", desc: "確認航空公司櫃檯與登機門。" },
-        { time: "13:45–18:25", title: "搭乘星宇 JX742 返回台灣", desc: "飛行時間 3h40m，18:25 抵達台灣時間，結束七日曼谷之旅。" }
+        { time: "08:00 - 09:30", title: "飯店早餐", desc: "最後整理行李、確認護照與隨身物品。" },
+        { time: "09:30 - 10:30", title: "前往 BKK 素萬那普機場", desc: "" },
+        { time: "11:00 - 13:45", title: "機場報到、托運、出境、午餐", desc: "" },
+        { time: "13:45 - 18:25", title: "搭乘星宇 JX742 返回台灣", desc: "飛行時間 3h40m，18:25 抵達台灣時間，結束七日曼谷之旅。" }
       ],
-      meals: { breakfast: "飯店早餐", lunch: "機場／機上", dinner: "台灣" },
+      meals: { breakfast: "飯店早餐", lunch: "機場", dinner: "台灣" },
       hotel: null
     }
   ],
@@ -426,13 +466,13 @@ const tripData = {
   // 3. 旅途備忘
   notes: [
     {
-      title: "出發前確認",
+      title: "行李檢查清單",
       items: [
-        { text: "證件 : 護照、兩吋大頭貼。" },
-        { text: "確認大城 16:20 火車班次與車站。" },
-        { text: "確認包車路線、費用及美功火車通過時刻。" },
-        { text: "確認安帕瓦市集營業日、鄭王廟／大皇宮開放時間。" },
-        { text: "確認 Rajinee N7 船班、人妖秀場次與門票。" },
+        { text: "證件 : 護照、身份證件、兩吋大頭貼(避免護照遺失)。" },
+        { text: "隨身包 : 雨傘、衛生紙、濕紙巾、OK蹦。" },
+        { text: "電器 : 充電器、行動電源。" },
+        { text: "衣物 : 夏天服裝、薄外套、泳衣泳具、拖鞋。" },
+        { text: "其他 : 洗衣袋、髒衣袋。" },
         { text: "跨年夜與返程日預留交通緩衝。" }
       ]
     },
@@ -450,7 +490,8 @@ const tripData = {
         { text: "Leston Hotel：NTD 4,148（2 晚，王已刷卡）" },
         { text: "Jasmine City Hotel：THB 34,800（4 晚，現場付）" },
         { text: "大城包車：NTD 4,000（12H, 許已刷卡）" },
-        { text: "鐵道市場包車：NTD 4,500（12H, 許未付）" }
+        { text: "鐵道市場包車：NTD 4,500（12H, 許未付）" },
+        { text: "金東尼人妖秀：NTD " }
       ]
     },
     {
@@ -467,6 +508,32 @@ const tripData = {
 Vue.createApp({
   data() {
     return tripData;
+  },
+  methods: {
+    // 開啟與關閉資訊視窗
+    openInfo(event) {
+      this.activeInfo = {
+        title: event.title,
+        info: event.info || '',
+        photos: event.photos || []
+      };
+      document.body.style.overflow = 'hidden';
+    },
+    closeInfo() {
+      this.activeInfo = null;
+      document.body.style.overflow = '';
+    },
+    // 監聽 Esc 鍵關閉資訊視窗
+    handleEscape(event) {
+      if (event.key === 'Escape') this.closeInfo();
+    }
+  },
+  mounted() {
+    window.addEventListener('keydown', this.handleEscape);
+  },
+  beforeUnmount() {
+    window.removeEventListener('keydown', this.handleEscape);
+    document.body.style.overflow = '';
   }
 }).mount('#app');
 </script>
