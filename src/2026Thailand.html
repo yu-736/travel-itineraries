@@ -49,6 +49,7 @@ main{padding:30px 7% 54px}
 .flight-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .flight-meta b{color:var(--green)}
 
+/* Section 樣式 */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 .panel h2,.section-title{font-family:Georgia,"Noto Serif TC",serif;font-weight:500}
 .panel h2{font-size:22px;margin:0 0 12px}
@@ -95,8 +96,6 @@ main{padding:30px 7% 54px}
 .meals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .meal{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-radius:10px;background:#f6f2e9;font-size:17px;line-height:1.2}
 .meal b{color:var(--green);font-size:17px;white-space:nowrap}
-<!-- .meal{padding:12px 14px;border-radius:10px;background:#f6f2e9;font-size:17px} -->
-<!-- .meal b{display:block;color:var(--green);font-size:17px;margin-bottom:4px} -->
 .hotel{margin-top:14px;padding:14px 16px;border-left:4px solid var(--gold);background:#faf6ed;font-size:14px;line-height:1.7}
 .hotel b{font-size:15px}
 .hotel a{color:var(--green);text-decoration:none;border-bottom:1px dotted;font-weight:600}
@@ -112,16 +111,22 @@ li{margin:6px 0}
 .clock-heading strong {font-size: 14px;letter-spacing: 1.5px;}
 .clock-grid {display: grid;grid-template-columns: 1fr 1fr;gap: 12px;}
 .clock-card {background: var(--sage);border-radius: 12px;padding: 16px;}
-.clock-country {font-size: 12px;color: var(--muted);letter-spacing: 1px;}
+.clock-country {font-size: 14px;color: var(--muted);letter-spacing: 1px;}
 .clock-city {font-size: 16px;font-weight: 700;margin: 4px 0;}
 .clock-time {font-size: clamp(26px, 5vw, 36px);font-weight: 700;line-height: 1.3;font-variant-numeric: tabular-nums;color: var(--green);}
 .clock-date {font-size: 13px;color: var(--muted);}
 .clock-offset {display: inline-block;margin-top: 8px;font-size: 12px;color: var(--green);background: var(--card);padding: 3px 9px;border-radius: 99px;}
 .clock-difference {text-align: center;margin-top: 16px;padding-top: 12px;border-top: 1px dashed var(--line);font-size: 14px;font-weight: 600;color: var(--green);}
 @media(max-width:650px){
- .page{margin:0;width:100%}.hero{min-height:340px;padding:48px 7%}
+ body{font-size:14px}.page{margin:0;width:100%}.hero{min-height:340px;padding:48px 7%}
+ .hero p{font-size:16px}.hero-meta{font-size:12px}
  main{padding:22px 5% 38px}.flight-grid,.bottom-grid{grid-template-columns:1fr}
+ .flight-badge,.flight-meta,.flight-city{font-size:12px}.flight-time{font-size:24px}
  .event{grid-template-columns:105px 1fr;gap:10px}
+ .section-title{font-size:26px}.section-heading small{font-size:12px}
+ .day-number{font-size:23px}.day-title h3{font-size:18px}.day-title p{font-size:14px}
+ .day-meta,.panel p,.event p,.hotel{font-size:13px}.time{font-size:14px}.event h4{font-size:16px}
+ .meal,.meal b{font-size:15px}.footer{font-size:12px}
  .day-head{padding:15px;gap:8px;flex-wrap:nowrap}.day-body{padding:15px}
  .meals{grid-template-columns:1fr}.toolbar{position:static}
  .modal-overlay{padding:10px}
@@ -177,10 +182,10 @@ li{margin:6px 0}
 
         <div class="clock-grid">
           <div class="clock-card" v-for="city in worldClocks" :key="city.timeZone">
-            <div class="clock-country">{{ city.country }}</div>
+            <div class="clock-country">{{ city.country }} - {{ city.date }}</div>
             <!-- <div class="clock-city">{{ city.flag }} {{ city.city }}</div> -->
             <div class="clock-time">{{ city.time }}</div>
-            <div class="clock-date">{{ city.date }}</div>
+            <!-- <div class="clock-date">{{ city.date }}</div> -->
             <!-- <span class="clock-offset">{{ city.utcOffset }}</span> -->
           </div>
         </div>
@@ -190,6 +195,7 @@ li{margin:6px 0}
           {{ timeDifferenceText }}
         </div>
       </section>
+
       <!-- 航班資訊 -->
       <section class="flight-grid">
         <div class="flight-card" v-for="(flight, index) in flights" :key="index">
@@ -216,11 +222,11 @@ li{margin:6px 0}
         </div>
       </section>
 
+      <!-- 每日行程 -->
       <div class="section-heading">
         <h2 class="section-title">每日行程</h2><small>DAY BY DAY · ITINERARY</small>
       </div>
 
-      <!-- 每日行程 -->
       <article class="day" v-for="day in itinerary" :key="day.dayLabel">
         <div class="day-head">
           <div class="day-number">{{ day.dayLabel }}</div>
@@ -294,8 +300,10 @@ li{margin:6px 0}
       </section>
     </main>
 
+    <!-- 頁尾 -->
     <footer class="footer">BANGKOK · 2026 ｜ 2027 </footer>
 
+    <!-- 彈窗 -->
     <div v-if="activeInfo" class="modal-overlay" role="dialog" aria-modal="true" :aria-label="activeInfo.title"
       @click.self="closeInfo">
       <div class="info-modal">
@@ -323,13 +331,13 @@ li{margin:6px 0}
       // 1. 世界時鐘設定：未來更換國家只需要修改這裡
       worldClockConfig: [
         {
-          country: "THAILAND",
+          country: "泰國",
           city: "曼谷",
           flag: "🇹🇭",
           timeZone: "Asia/Bangkok"
         },
         {
-          country: "TAIWAN",
+          country: "台灣",
           city: "台北",
           flag: "🇹🇼",
           timeZone: "Asia/Taipei"
@@ -399,9 +407,9 @@ li{margin:6px 0}
             { time: "09:00 - 09:30", title: "早餐", desc: "飯店加購或附近7-11買。", notes: [] },
             { time: "11:00 - 11:30", title: "樹中佛頭 Wat Mahathat", desc: "", notes: ["THB 80", "車程約90min。"], photos: [] },
             { time: "11:30 - 12:30", title: "午餐", desc: "步行至拉瑪公園旁的船麵(Pa Lek Boat Noodle)。", notes: [], link: "https://maps.app.goo.gl/85U48zyghL3yi5s6A" },
-            { time: "12:30 - 14:00", title: "咖啡廳避暑", desc: "Pun Thai Coffee | KUNST", notes: [], link: "https://maps.app.goo.gl/FDYAoS6edxYvAc7S8" },
-            { time: "14:00 - 14:50", title: "崖差蒙空寺 Wat Yai Chai Mongkhon", desc: "", notes: ["THB 80"] },
-            { time: "14:50 - 15:40", title: "柴瓦塔那蘭寺 Wat Chaiwatthanaram", desc: "", notes: ["THB 80"] },
+            { time: "12:30 -      ", title: "咖啡廳避暑", desc: "Pun Thai Coffee | KUNST", notes: [], link: "https://maps.app.goo.gl/FDYAoS6edxYvAc7S8" },
+            { time: "             ", title: "崖差蒙空寺 Wat Yai Chai Mongkhon", desc: "", notes: ["THB 80"] },
+            { time: "- 15:40       ", title: "柴瓦塔那蘭寺 Wat Chaiwatthanaram", desc: "", notes: ["THB 80"] },
             { time: "17:00 - 19:30", title: "喬德夜市", desc: "", notes: ["車程約80min"] },
             { time: "-", title: "回飯店", desc: "", notes: [] }
           ],
@@ -469,10 +477,10 @@ li{margin:6px 0}
           dayDesc: "🚫這一天的穿搭不可露肩、露膝蓋、短褲、破褲、無袖、緊身褲、拖鞋。大量步行、曝曬。",
           events: [
             { time: "08:30 - 09:30", title: "早餐", desc: "飯店早餐。吃完搭船。", notes: [] },
-            { time: "10:00 - 11:30", title: "香水DIY or 按摩", desc: "香水DIY或按摩。", notes: ["香水DIY NTD 599"], link: "https://maps.app.goo.gl/B1pqUZ6UDr8gYik5A", photos: ["../photos/20270104_Massage_01.jpg"] },
+            { time: "10:00 - 11:30", title: "香水DIY(暫)", desc: "", notes: ["香水DIY NTD 599"], link: "https://maps.app.goo.gl/B1pqUZ6UDr8gYik5A", photos: [] },
             { time: "12:00 - 13:00", title: "午餐", desc: "", notes: [] },
             { time: "13:00 - 14:00", title: "金山寺", desc: "", notes: ["步行", "THB 100"] },
-            { time: "14:30 - 16:30", title: "大皇宮 Grand Palace＋玉佛寺", desc: "有服裝限制。", notes: ["最晚16:30入場", "THB 500", "導覽可殺價至500左右"], link: "https://maps.app.goo.gl/YtGM6Jw9AYwsrppn7", photos: ["../photos/20270104_GrandPalace_01.jpg"] },
+            { time: "14:30 - 17:00", title: "大皇宮 Grand Palace＋玉佛寺", desc: "有服裝限制。提早結束的話可以去臥佛寺(THB 300)。", notes: ["最晚16:30入場", "THB 500", "導覽可殺價至500左右"], link: "https://maps.app.goo.gl/YtGM6Jw9AYwsrppn7", photos: ["../photos/20270104_GrandPalace_01.jpg"] },
             { time: "17:00 - 18:50", title: "晚餐", desc: "昭披耶河畔用餐(Chom Arun)。", link: "https://maps.app.goo.gl/mYTQ3Esq9iNbXPVp9" },
             { time: "18:50 - 21:00", title: "遊河船/回飯店", desc: "Rajinee N7 藍旗最晚一班 19:13。", notes: [] }
           ],
@@ -512,7 +520,7 @@ li{margin:6px 0}
           date: "1/6（三）｜返程日",
           tag: "DEPARTURE",
           transport: "🚕 計程車／機場交通",
-          dayDesc: "航班：星宇 JX742（13:45 起飛）",
+          dayDesc: "星宇 JX742（13:45 起飛）",
           events: [
             { time: "08:00 - 09:30", title: "飯店早餐", desc: "最後整理行李、確認護照與隨身物品。" },
             { time: "09:30 - 10:30", title: "前往 BKK 素萬那普機場", desc: "" },
@@ -545,7 +553,7 @@ li{margin:6px 0}
             { text: "大城包車：NTD 4,000/車（12H）" },
             { text: "鐵道市場包車：NTD 4,500/車（12H）" },
             { text: "金東尼人妖秀：NTD 570/人" },
-            { text: "旅平險：約 NTD 400/人?" },
+            { text: "旅平險：約 NTD 381/人?" },
             { text: "門票：NTD 1,040/人 (80+80+80+200+100+500)" }
             // { text: "：NTD " },
 
